@@ -1,0 +1,62 @@
+# SBL Construtora · gerado pelo build.py
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# HTTPS e host canônico (www.sblconstrutora.com.br)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} !^www\.sblconstrutora\.com\.br$ [NC]
+RewriteRule ^(.*)$ https://www.sblconstrutora.com.br/$1 [R=301,L]
+# /pagina/index.html e /pagina.html -> /pagina/ (URL canônica com barra final)
+RewriteCond %{THE_REQUEST} \s/+(.*?/)?index\.html[\s?] [NC]
+RewriteRule ^(.*?)index\.html$ /$1 [R=301,L,NC]
+RewriteCond %{THE_REQUEST} \s/+([^.?\s]+)\.html[\s?] [NC]
+RewriteCond %{DOCUMENT_ROOT}/%1/index.html -f
+RewriteRule ^ /%1/ [R=301,L]
+# sem barra final -> com barra final, quando a pasta existe
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_URI} !/$
+RewriteRule ^(.*)$ /$1/ [R=301,L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/plain application/xml application/manifest+json
+</IfModule>
+
+<IfModule mod_mime.c>
+AddType application/manifest+json .webmanifest
+AddType image/webp .webp
+AddType text/plain .txt
+AddCharset utf-8 .html .css .js .txt .xml .webmanifest
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresDefault "access plus 1 week"
+ExpiresByType text/html "access plus 0 seconds"
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/jpeg "access plus 1 year"
+ExpiresByType image/png "access plus 1 year"
+ExpiresByType image/svg+xml "access plus 1 year"
+ExpiresByType image/x-icon "access plus 1 year"
+ExpiresByType application/manifest+json "access plus 1 week"
+ExpiresByType application/xml "access plus 1 day"
+ExpiresByType text/plain "access plus 1 day"
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+<FilesMatch "\.(css|js)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.html$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
